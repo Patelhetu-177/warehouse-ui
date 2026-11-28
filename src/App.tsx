@@ -2,7 +2,10 @@ import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { Layout } from "./components/Layout";
+import { AdminUsersPage } from "./pages/AdminUsersPage";
+import { AuditorDashboardPage } from "./pages/AuditorDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
+import { ShuttleStatusPage } from "./pages/ShuttleStatusPage";
 import { WarehouseMapPage } from "./pages/WarehouseMapPage";
 import type { UserRole } from "./lib/types";
 
@@ -30,15 +33,6 @@ function RequireAuth({
   return <Layout>{children}</Layout>;
 }
 
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6">
-      <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
-      <p className="text-sm text-slate-500 mt-1">Coming in the next section.</p>
-    </div>
-  );
-}
-
 export function App() {
   return (
     <AuthProvider>
@@ -57,7 +51,7 @@ export function App() {
             path="/shuttle"
             element={
               <RequireAuth>
-                <PlaceholderPage title="Shuttle Status" />
+                <ShuttleStatusPage />
               </RequireAuth>
             }
           />
@@ -65,7 +59,7 @@ export function App() {
             path="/auditor"
             element={
               <RequireAuth allowedRoles={["admin", "auditor"]}>
-                <PlaceholderPage title="Auditor Dashboard" />
+                <AuditorDashboardPage />
               </RequireAuth>
             }
           />
@@ -73,7 +67,7 @@ export function App() {
             path="/users"
             element={
               <RequireAuth allowedRoles={["admin"]}>
-                <PlaceholderPage title="User Administration" />
+                <AdminUsersPage />
               </RequireAuth>
             }
           />
