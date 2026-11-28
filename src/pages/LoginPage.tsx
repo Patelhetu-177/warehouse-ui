@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { AlertCircle, Lock, User as UserIcon, Warehouse } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { ApiError } from "../lib/api";
 
 export function LoginPage() {
   const { user, login } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -25,7 +27,8 @@ export function LoginPage() {
     }
     setSubmitting(true);
     try {
-      await login(username.trim(), password);
+      const signedIn = await login(username.trim(), password);
+      toast.success(`Welcome back, ${signedIn.username}`);
       navigate("/");
     } catch (err) {
       if (err instanceof ApiError) {

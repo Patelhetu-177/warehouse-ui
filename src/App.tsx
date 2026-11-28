@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ToastProvider } from "./context/ToastContext";
 import { Layout } from "./components/Layout";
 import { AdminUsersPage } from "./pages/AdminUsersPage";
 import { AuditorDashboardPage } from "./pages/AuditorDashboardPage";
@@ -35,8 +36,9 @@ function RequireAuth({
 
 export function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <ToastProvider>
+      <AuthProvider>
+        <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route
@@ -75,6 +77,7 @@ export function App() {
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+    </ToastProvider>
   );
 }
 

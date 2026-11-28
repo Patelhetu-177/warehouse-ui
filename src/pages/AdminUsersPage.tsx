@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, KeyRound, Trash2, UserPlus, X } from "lucide-react";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { apiRequest, ApiError } from "../lib/api";
 import { getCached, setCached } from "../lib/cache";
 import type { User, UserRole } from "../lib/types";
 
 export function AdminUsersPage() {
   const { user: currentUser } = useAuth();
+  const toast = useToast();
   const [users, setUsers] = useState<User[]>(() => getCached<User[]>("admin_users") ?? []);
   const [loading, setLoading] = useState(() => !getCached("admin_users"));
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
@@ -65,13 +67,17 @@ export function AdminUsersPage() {
       setNewEmail("");
       setNewPassword("");
       setNewRole("technician");
-      setFeedback({ type: "success", text: `Created user '${created.username}' (${created.role}).` });
+      const msg = `Created user '${created.username}' (${created.role}).`;
+      setFeedback({ type: "success", text: msg });
+      toast.success(msg);
       await fetchUsers();
     } catch (err) {
+      const msg = err instanceof ApiError ? err.message : "Failed to create user.";
       setFeedback({
         type: "error",
-        text: err instanceof ApiError ? err.message : "Failed to create user.",
+        text: msg,
       });
+      toast.error(msg);
     } finally {
       setCreating(false);
     }
@@ -84,13 +90,17 @@ export function AdminUsersPage() {
         method: "PATCH",
         body: JSON.stringify({ role }),
       });
-      setFeedback({ type: "success", text: `Updated ${target.username} role to ${role}.` });
+      const msg = `Updated ${target.username} role to ${role}.`;
+      setFeedback({ type: "success", text: msg });
+      toast.success(msg);
       await fetchUsers();
     } catch (err) {
+      const msg = err instanceof ApiError ? err.message : "Failed to update role.";
       setFeedback({
         type: "error",
-        text: err instanceof ApiError ? err.message : "Failed to update role.",
+        text: msg,
       });
+      toast.error(msg);
     }
   };
 
@@ -110,11 +120,14 @@ export function AdminUsersPage() {
       setResetTarget(null);
       setResetPassword("");
       setFeedback({ type: "success", text: resp.detail });
+      toast.success(resp.detail);
     } catch (err) {
+      const msg = err instanceof ApiError ? err.message : "Failed to reset password.";
       setFeedback({
         type: "error",
-        text: err instanceof ApiError ? err.message : "Failed to reset password.",
+        text: msg,
       });
+      toast.error(msg);
     } finally {
       setResetting(false);
     }
@@ -124,13 +137,17 @@ export function AdminUsersPage() {
     setFeedback(null);
     try {
       await apiRequest(`/api/users/${target.id}/`, { method: "DELETE" });
-      setFeedback({ type: "success", text: `Removed access for '${target.username}'.` });
+      const msg = `Removed access for '${target.username}'.`;
+      setFeedback({ type: "success", text: msg });
+      toast.success(msg);
       await fetchUsers();
     } catch (err) {
+      const msg = err instanceof ApiError ? err.message : "Failed to remove user.";
       setFeedback({
         type: "error",
-        text: err instanceof ApiError ? err.message : "Failed to remove user.",
+        text: msg,
       });
+      toast.error(msg);
     }
   };
 

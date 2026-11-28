@@ -11,6 +11,7 @@ import {
 import { LoadPalletModal } from "../components/LoadPalletModal";
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { apiRequest, ApiError } from "../lib/api";
 import { getCached, setCached } from "../lib/cache";
 import type { WarehouseLocation, WarehouseMapResponse } from "../lib/types";
@@ -21,6 +22,7 @@ const POLL_INTERVAL_MS = 3000;
 
 export function WarehouseMapPage() {
   const { user } = useAuth();
+  const toast = useToast();
   const canOperateStock = user?.role === "technician" || user?.role === "admin";
 
   const [mapData, setMapData] = useState<WarehouseMapResponse | null>(() =>
@@ -82,12 +84,15 @@ export function WarehouseMapPage() {
         body: JSON.stringify({ location: locationCode }),
       });
       setFeedback({ type: "success", text: resp.detail });
+      toast.success(resp.detail);
       await fetchMap();
     } catch (err) {
+      const msg = err instanceof ApiError ? err.message : "Failed to unload pallet.";
       setFeedback({
         type: "error",
-        text: err instanceof ApiError ? err.message : "Failed to unload pallet.",
+        text: msg,
       });
+      toast.error(msg);
     } finally {
       setUnloading(false);
     }
@@ -408,6 +413,7 @@ export function WarehouseMapPage() {
           onClose={() => setLoadOpen(false)}
           onSuccess={(message) => {
             setFeedback({ type: "success", text: message });
+            toast.success(message);
             fetchMap();
           }}
         />

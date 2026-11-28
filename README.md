@@ -4,10 +4,11 @@ React + TypeScript frontend for the 5×5 Warehouse Management System, paired wit
 
 ## Links
 
-- **UI Repository**: `<UI_REPO_URL>`
-- **API Repository**: `<API_REPO_URL>` (see [backend setup README](<API_REPO_URL>/blob/main/README.md))
-- **Hosted UI (Vercel)**: `<HOSTED_UI_URL>`
-- **Hosted API (Vercel)**: `<HOSTED_API_URL>`
+- **UI Repository**: https://github.com/Patelhetu-177/warehouse-ui
+- **API Repository**: https://github.com/Patelhetu-177/warehouse-api (see [backend setup README](https://github.com/Patelhetu-177/warehouse-api/blob/main/README.md))
+- **Hosted UI (Vercel)**: https://warehouse-ui-green.vercel.app
+- **Browser Login URL**: https://warehouse-ui-green.vercel.app/login
+- **Hosted API (Vercel)**: https://warehouse-api-beige.vercel.app
 - **Design & Architecture**: [DESIGN.md](./DESIGN.md)
 - **AI Usage & Verification**: [AI_USAGE.md](./AI_USAGE.md)
 
