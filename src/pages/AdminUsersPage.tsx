@@ -1,13 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, KeyRound, Trash2, UserPlus, X } from "lucide-react";
+import { LoadingSpinner } from "../components/LoadingSpinner";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest, ApiError } from "../lib/api";
+import { getCached, setCached } from "../lib/cache";
 import type { User, UserRole } from "../lib/types";
 
 export function AdminUsersPage() {
   const { user: currentUser } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<User[]>(() => getCached<User[]>("admin_users") ?? []);
+  const [loading, setLoading] = useState(() => !getCached("admin_users"));
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
@@ -29,6 +31,7 @@ export function AdminUsersPage() {
     try {
       const data = await apiRequest<User[]>("/api/users/");
       setUsers(data);
+      setCached("admin_users", data);
     } catch (err) {
       setFeedback({
         type: "error",
@@ -180,7 +183,7 @@ export function AdminUsersPage() {
 
       <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-sm text-slate-500">Loading users...</div>
+          <LoadingSpinner label="Loading users..." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left border-collapse">

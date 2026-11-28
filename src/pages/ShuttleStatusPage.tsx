@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, Battery, Bot, RefreshCw } from "lucide-react";
+import { LoadingSpinner } from "../components/LoadingSpinner";
 import { apiRequest, ApiError } from "../lib/api";
+import { getCached, setCached } from "../lib/cache";
 import type { ShuttleStatus } from "../lib/types";
 
 export function ShuttleStatusPage() {
-  const [shuttle, setShuttle] = useState<ShuttleStatus | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [shuttle, setShuttle] = useState<ShuttleStatus | null>(() =>
+    getCached<ShuttleStatus>("shuttle_status")
+  );
+  const [loading, setLoading] = useState(() => !getCached("shuttle_status"));
   const [error, setError] = useState<string | null>(null);
 
-  const loadShuttle = async () => {
+  const loadShuttle = async (force = false) => {
+    if (!force && getCached("shuttle_status")) return;
     setError(null);
+    if (force && !shuttle) setLoading(true);
     try {
       const data = await apiRequest<ShuttleStatus>("/api/shuttle/");
       setShuttle(data);
+      setCached("shuttle_status", data);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load shuttle status.");
     } finally {
@@ -21,7 +28,7 @@ export function ShuttleStatusPage() {
   };
 
   useEffect(() => {
-    loadShuttle();
+    loadShuttle(false);
   }, []);
 
   const battery = shuttle?.battery_percentage ?? 0;
@@ -40,7 +47,7 @@ export function ShuttleStatusPage() {
 
         <button
           type="button"
-          onClick={loadShuttle}
+          onClick={() => loadShuttle(true)}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 self-start sm:self-auto"
         >
           <RefreshCw className="w-4 h-4" />
@@ -59,9 +66,7 @@ export function ShuttleStatusPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-slate-500">
-          Loading shuttle telemetry...
-        </div>
+        <LoadingSpinner label="Loading shuttle telemetry..." />
       ) : shuttle ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-2">

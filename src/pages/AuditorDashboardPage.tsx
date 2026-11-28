@@ -10,20 +10,29 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { LoadingSpinner } from "../components/LoadingSpinner";
 import { apiRequest, ApiError } from "../lib/api";
+import { getCached, setCached } from "../lib/cache";
 import type { AuditorDashboardResponse } from "../lib/types";
 
 export function AuditorDashboardPage() {
-  const [data, setData] = useState<AuditorDashboardResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<AuditorDashboardResponse | null>(() =>
+    getCached<AuditorDashboardResponse>("auditor_dashboard")
+  );
+  const [loading, setLoading] = useState(() => !getCached("auditor_dashboard"));
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
     apiRequest<AuditorDashboardResponse>("/api/auditor/dashboard/")
-      .then(setData)
+      .then((res) => {
+        setData(res);
+        setCached("auditor_dashboard", res);
+      })
       .catch((err) => {
-        setError(err instanceof ApiError ? err.message : "Failed to load auditor dashboard.");
+        if (!getCached("auditor_dashboard")) {
+          setError(err instanceof ApiError ? err.message : "Failed to load auditor dashboard.");
+        }
       })
       .finally(() => setLoading(false));
   }, []);
@@ -42,11 +51,7 @@ export function AuditorDashboardPage() {
   }, [data, query]);
 
   if (loading) {
-    return (
-      <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-slate-500">
-        Loading auditor dashboard...
-      </div>
-    );
+    return <LoadingSpinner label="Loading auditor dashboard..." />;
   }
 
   if (error || !data) {

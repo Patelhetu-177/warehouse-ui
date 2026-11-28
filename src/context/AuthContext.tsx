@@ -6,6 +6,7 @@ import {
   getStoredUser,
   setAuthStorage,
 } from "../lib/api";
+import { clearCache } from "../lib/cache";
 import type { User } from "../lib/types";
 
 interface AuthContextValue {
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = useCallback(async (username: string, password: string) => {
+    clearCache();
     const data = await apiRequest<{ access: string; refresh: string; user: User }>(
       "/api/auth/login/",
       {
@@ -54,6 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
+    clearCache();
     clearAuthStorage();
     setUser(null);
   }, []);

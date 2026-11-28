@@ -9,8 +9,10 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { LoadPalletModal } from "../components/LoadPalletModal";
+import { LoadingSpinner } from "../components/LoadingSpinner";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest, ApiError } from "../lib/api";
+import { getCached, setCached } from "../lib/cache";
 import type { WarehouseLocation, WarehouseMapResponse } from "../lib/types";
 
 const COLUMNS = ["A", "B", "C", "D", "E"];
@@ -21,9 +23,11 @@ export function WarehouseMapPage() {
   const { user } = useAuth();
   const canOperateStock = user?.role === "technician" || user?.role === "admin";
 
-  const [mapData, setMapData] = useState<WarehouseMapResponse | null>(null);
+  const [mapData, setMapData] = useState<WarehouseMapResponse | null>(() =>
+    getCached<WarehouseMapResponse>("warehouse_map")
+  );
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !getCached("warehouse_map"));
   const [loadOpen, setLoadOpen] = useState(false);
   const [unloading, setUnloading] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
@@ -34,6 +38,7 @@ export function WarehouseMapPage() {
     try {
       const data = await apiRequest<WarehouseMapResponse>("/api/warehouse/map/");
       setMapData(data);
+      setCached("warehouse_map", data);
     } catch (err) {
       if (err instanceof ApiError) {
         setFeedback({ type: "error", text: err.message });
@@ -181,9 +186,7 @@ export function WarehouseMapPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
           {loading ? (
-            <div className="py-16 text-center text-sm text-slate-500">
-              Loading warehouse floor...
-            </div>
+            <LoadingSpinner label="Loading warehouse floor..." />
           ) : (
             <div className="overflow-x-auto">
               <div className="min-w-[460px]">
