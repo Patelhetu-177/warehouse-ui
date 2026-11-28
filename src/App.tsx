@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { Layout } from "./components/Layout";
 import { LoginPage } from "./pages/LoginPage";
+import { WarehouseMapPage } from "./pages/WarehouseMapPage";
 import type { UserRole } from "./lib/types";
 
 function RequireAuth({
@@ -48,7 +49,7 @@ export function App() {
             path="/"
             element={
               <RequireAuth>
-                <PlaceholderPage title="Warehouse Map" />
+                <WarehouseMapPage />
               </RequireAuth>
             }
           />
