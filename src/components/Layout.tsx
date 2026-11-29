@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 
 const ROLE_BADGE_STYLES: Record<string, string> = {
   admin: "bg-indigo-100 text-indigo-800 border-indigo-200",
@@ -20,6 +21,7 @@ const ROLE_BADGE_STYLES: Record<string, string> = {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -44,6 +46,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const handleLogout = () => {
     logout();
+    toast.success("Signed out successfully.");
     navigate("/login");
   };
 
