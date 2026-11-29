@@ -282,7 +282,7 @@ export function AdminUsersPage() {
       {/* Create User Modal */}
       {createOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-user-title"
@@ -379,7 +379,7 @@ export function AdminUsersPage() {
       {/* Reset Password Modal */}
       {resetTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 !mt-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-password-title"
